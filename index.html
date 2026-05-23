@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinançasHub - Gestão Financeira</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen antialiased pb-12">
+
+    <!-- Navbar -->
+    <nav class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="bg-emerald-500 p-2 rounded-xl text-slate-900 flex items-center justify-center">
+                    <i class="fa-solid fa-wallet text-xl"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">FinançasHub</span>
+            </div>
+            <div class="text-sm text-slate-400">
+                <i class="fa-regular fa-calendar-days mr-1"></i> <span id="current-date"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        
+        <!-- Dashboard Cards (Resumos) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Entradas -->
+            <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 flex items-center justify-between shadow-xl">
+                <div>
+                    <p class="text-sm font-medium text-slate-400 mb-1">Total de Entradas</p>
+                    <h3 class="text-2xl font-bold text-emerald-400" id="card-entries">R$ 0,00</h3>
+                </div>
+                <div class="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400">
+                    <i class="fa-solid fa-arrow-up-long text-xl"></i>
+                </div>
+            </div>
+
+            <!-- Saídas -->
+            <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 flex items-center justify-between shadow-xl">
+                <div>
+                    <p class="text-sm font-medium text-slate-400 mb-1">Total de Saídas</p>
+                    <h3 class="text-2xl font-bold text-rose-400" id="card-exits">R$ 0,00</h3>
+                </div>
+                <div class="w-12 h-12 bg-rose-500/10 rounded-xl flex items-center justify-center text-rose-400">
+                    <i class="fa-solid fa-arrow-down-long text-xl"></i>
+                </div>
+            </div>
+
+            <!-- Saldo Total -->
+            <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 flex items-center justify-between shadow-xl">
+                <div>
+                    <p class="text-sm font-medium text-slate-400 mb-1">Saldo Atual</p>
+                    <h3 class="text-2xl font-bold text-white" id="card-total">R$ 0,00</h3>
+                </div>
+                <div class="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-400" id="balance-icon-container">
+                    <i class="fa-solid fa-scale-balanced text-xl" id="balance-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal Dinâmico (Grid de 3 Colunas) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+            
+            <!-- COLUNA DA ESQUERDA: Formulário + Bloco de Apoio -->
+            <div class="lg:col-span-1 space-y-6 lg:sticky lg:top-24">
+                
+                <!-- Formulário de Nova Transação -->
+                <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6 shadow-xl">
+                    <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-plus text-emerald-400"></i> Nova Transação
+                    </h2>
+                    
+                    <form id="transaction-form" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Descrição</label>
+                            <input type="text" id="desc" required placeholder="Ex: Salário, Supermercado" 
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Valor (R$)</label>
+                            <input type="number" step="0.01" id="amount" required placeholder="0,00" 
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Tipo de Transação</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <label class="flex items-center justify-center gap-2 border border-slate-700 rounded-xl py-3 cursor-pointer bg-slate-900/50 hover:bg-slate-900 transition-all has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10 has-[:checked]:text-emerald-400">
+                                    <input type="radio" name="type" value="entry" checked class="hidden">
+                                    <i class="fa-solid fa-circle-arrow-up text-sm"></i> Entrada
+                                </label>
+                                <label class="flex items-center justify-center gap-2 border border-slate-700 rounded-xl py-3 cursor-pointer bg-slate-900/50 hover:bg-slate-900 transition-all has-[:checked]:border-rose-500 has-[:checked]:bg-rose-500/10 has-[:checked]:text-rose-400">
+                                    <input type="radio" name="type" value="exit" class="hidden">
+                                    <i class="fa-solid fa-circle-arrow-down text-sm"></i> Saída
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" 
+                            class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-900 font-bold py-3.5 px-4 rounded-xl transition-all shadow-lg shadow-emerald-500/10 hover:shadow-emerald-500/20 flex items-center justify-center gap-2 mt-2">
+                            Adicionar Transação
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Card para Apoiar via Mercado Pago -->
+                <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6 text-center shadow-xl">
+                    <div class="w-10 h-10 bg-blue-500/10 text-blue-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-heart text-base animate-pulse"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-100 mb-1">Apoie o Nosso Projeto</h3>
+                    <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                        Gostou do sistema? Nos ajude a continuar desenvolvendo melhorias e novas atualizações via <strong>Mercado Pago</strong>.
+                    </p>
+                    <a href="https://mpago.la/2p4vmJ7" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-2 w-full bg-[#009ee3] hover:bg-[#0087c4] text-white font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-blue-500/10 text-sm tracking-wide">
+                        <i class="fa-solid fa-hand-holding-dollar text-sm"></i>
+                        Apoiar via Mercado Pago
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- COLUNA DA DIREITA: Listagem de Transações (Ocupa 2 colunas no Desktop) -->
+            <div class="lg:col-span-2 bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-list-ul text-teal-400"></i> Histórico de Atividades
+                    </h2>
+                    <span id="item-count" class="text-xs bg-slate-700 px-2.5 py-1 rounded-full text-slate-300 font-medium">0 transações</span>
+                </div>
+
+                <!-- Exibição em Tabela (Computador) -->
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-700/50 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                <th class="pb-3 pl-2">Descrição</th>
+                                <th class="pb-3">Valor</th>
+                                <th class="pb-3 text-center">Tipo</th>
+                                <th class="pb-3 text-right pr-2">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="desktop-tbody" class="divide-y divide-slate-800">
+                            <!-- Injetado dinamicamente via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Exibição em Cards (Celular) -->
+                <div id="mobile-list" class="block md:hidden space-y-3">
+                    <!-- Injetado dinamicamente via JS -->
+                </div>
+
+                <!-- Estado Vazio (Caso não existam transações) -->
+                <div id="empty-state" class="flex flex-col items-center justify-center py-12 text-slate-500">
+                    <i class="fa-solid fa-receipt text-4xl mb-3 opacity-40"></i>
+                    <p class="text-sm">Nenhuma transação cadastrada ainda.</p>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Scripts de Funcionamento da Lógica -->
+    <script>
+        // Define a data atual na barra superior
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('pt-BR', {
+            day: '2-digit', month: 'short', year: 'numeric'
+        });
+
+        // Captura o banco local das transações salvas ou cria array vazio
+        let transactions = JSON.parse(localStorage.getItem('finances_transactions')) || [];
+
+        // Mapeamento dos elementos DOM
+        const form = document.getElementById('transaction-form');
+        const descInput = document.getElementById('desc');
+        const amountInput = document.getElementById('amount');
+        const desktopTbody = document.getElementById('desktop-tbody');
+        const mobileList = document.getElementById('mobile-list');
+        const emptyState = document.getElementById('empty-state');
+        const itemCount = document.getElementById('item-count');
+
+        // Mapeamento dos Cards de Indicadores
+        const cardEntries = document.getElementById('card-entries');
+        const cardExits = document.getElementById('card-exits');
+        const cardTotal = document.getElementById('card-total');
+        const balanceIconContainer = document.getElementById('balance-icon-container');
+
+        // Formatação universal de Moeda (BRL)
+        function formatCurrency(value) {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // Deletar transações pelo ID de carimbo de data
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            updateDOM();
+        }
+
+        // Função Principal de Atualização do Aplicativo
+        function updateDOM() {
+            // Sincroniza dados no LocalStorage do navegador
+            localStorage.setItem('finances_transactions', JSON.stringify(transactions));
+
+            // Limpa as visualizações para evitar duplicidade na renderização
+            desktopTbody.innerHTML = '';
+            mobileList.innerHTML = '';
+
+            // Gerencia os estados de lista vazia
+            if (transactions.length === 0) {
+                emptyState.classList.remove('hidden');
+                itemCount.innerText = '0 transações';
+            } else {
+                emptyState.classList.add('hidden');
+                itemCount.innerText = `${transactions.length} ${transactions.length === 1 ? 'transação' : 'transações'}`;
+            }
+
+            let entries = 0;
+            let exits = 0;
+
+            // Loop para criar as linhas e os cards
+            transactions.forEach(t => {
+                if (t.type === 'entry') entries += t.amount;
+                else exits += t.amount;
+
+                // Criação da linha para computador (Tabela)
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-800/20 transition-colors group";
+                tr.innerHTML = `
+                    <td class="py-4 pl-2 font-medium text-slate-200">${t.description}</td>
+                    <td class="py-4 font-semibold ${t.type === 'entry' ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${t.type === 'entry' ? '+' : '-'} ${formatCurrency(t.amount)}
+                    </td>
+                    <td class="py-4 text-center">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${t.type === 'entry' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">
+                            <i class="fa-solid ${t.type === 'entry' ? 'fa-circle-chevron-up' : 'fa-circle-chevron-down'} text-[10px]"></i>
+                            ${t.type === 'entry' ? 'Entrada' : 'Saída'}
+                        </span>
+                    </td>
+                    <td class="py-4 text-right pr-2">
+                        <button onclick="deleteTransaction(${t.id})" class="text-slate-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-slate-700/30 transition-all opacity-100 md:opacity-0 group-hover:opacity-100">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                desktopTbody.appendChild(tr);
+
+                // Criação dos cards estruturados para Celulares
+                const card = document.createElement('div');
+                card.className = "bg-slate-900/60 border border-slate-700/30 rounded-xl p-4 flex items-center justify-between";
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-sm ${t.type === 'entry' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">
+                            <i class="fa-solid ${t.type === 'entry' ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down'}"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-slate-200 text-sm">${t.description}</p>
+                            <span class="text-xs text-slate-400">${t.type === 'entry' ? 'Entrada' : 'Saída'}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="font-semibold text-sm ${t.type === 'entry' ? 'text-emerald-400' : 'text-rose-400'}">
+                            ${t.type === 'entry' ? '+' : '-'} ${formatCurrency(t.amount)}
+                        </span>
+                        <button onclick="deleteTransaction(${t.id})" class="text-slate-500 hover:text-rose-400 p-2 rounded-lg">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                mobileList.appendChild(card);
+            });
+
+            // Lógica matemática do Balanço Global
+            const total = entries - exits;
+
+            cardEntries.innerText = formatCurrency(entries);
+            cardExits.innerText = formatCurrency(exits);
+            cardTotal.innerText = formatCurrency(total);
+
+            // Mudança dinâmica de classes de cor com base no saldo atual
+            if (total < 0) {
+                cardTotal.className = "text-2xl font-bold text-rose-400";
+                balanceIconContainer.className = "w-12 h-12 bg-rose-500/10 rounded-xl flex items-center justify-center text-rose-400";
+            } else if (total > 0) {
+                cardTotal.className = "text-2xl font-bold text-emerald-400";
+                balanceIconContainer.className = "w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400";
+            } else {
+                cardTotal.className = "text-2xl font-bold text-white";
+                balanceIconContainer.className = "w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-400";
+            }
+        }
+
+        // Captura do evento de envio do formulário
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const description = descInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            const type = document.querySelector('input[name="type"]:checked').value;
+
+            if (!description || isNaN(amount)) return;
+
+            const transaction = {
+                id: Date.now(),
+                description,
+                amount,
+                type
+            };
+
+            transactions.unshift(transaction); // Adiciona no início da lista para visualização imediata
+            updateDOM();
+
+            // Reseta os campos de inserção para o estado padrão
+            descInput.value = '';
+            amountInput.value = '';
+            descInput.focus();
+        });
+
+        // Inicializa o app ao carregar a página
+        updateDOM();
+    </script>
+</body>
+</html>
